@@ -1,0 +1,63 @@
+@extends('layouts.panel')
+
+@section('content')
+<div class="card shadow">
+    <div class="card-header border-0">
+        <div class="row align-items-center">
+            <div class="col">
+                <h3 class="mb-0">Editar Paciente</h3>
+            </div>
+            <div class="col text-right">
+                <a href="{{ url('/patients') }}" class="btn btn-sm btn-success">
+                    <i class="fas fa-chevron-left"></i> Regresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body">
+        @if ($errors->any())
+            <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ url('/patients/' . $patient->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="form-group">
+                <label for="name">Nombre del paciente</label>
+                <input type="text" name="name" id="name" class="form-control" value="{{ old('name', $patient->name) }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" name="email" id="email" class="form-control" value="{{ old('email', $patient->email) }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Dirección</label>
+                <input type="text" name="address" id="address" class="form-control" value="{{ old('address', $patient->address) }}">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Teléfono | Móvil</label>
+                <input type="text" name="phone" id="phone" class="form-control" value="{{ old('phone', $patient->phone) }}">
+            </div>
+
+           <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="text" name="password" id="password" class="form-control" value="">
+                <small class="form-text text-muted">Déjala en blanco si no deseas cambiar la contraseña.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </form>
+    </div>
+</div>
+@endsection
