@@ -19,9 +19,9 @@ class AppointmentController extends Controller
     {
         $user = $request->user();
 
-        $query = Appointment::with(['specialty', 'doctor', 'patient'])
-            ->orderByDesc('scheduled_date')
-            ->orderByDesc('scheduled_time');
+        $query = Appointment::with(['specialty', 'doctor', 'patient', 'sale' ])
+            ->latest('scheduled_date')
+            ->latest('scheduled_time');
 
         if ($user->role === 'doctor') {
             $query->where('doctor_id', $user->id);
@@ -272,6 +272,8 @@ class AppointmentController extends Controller
 
         return response()->json($doctors);
     }
+
+    
 
     private function authorizeAppointmentAccess($user, Appointment $appointment): void
     {

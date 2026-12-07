@@ -1,15 +1,21 @@
 <?php
 
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\LandingBookingController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SpecialtyController;
+use App\Http\Controllers\ServiceController;
 use App\Models\Specialty;
 use App\Models\User;
+use App\Services\AvailabilityService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PosController;
+
 
 Route::get('/', function () {
     $specialties = Specialty::withCount('doctors')
@@ -18,8 +24,39 @@ Route::get('/', function () {
 
     $doctorsCount = User::where('role', 'doctor')->count();
 
-    return view('welcome', compact('specialties', 'doctorsCount'));
-});
+    $services = Specialty::orderBy('is_combo')
+        ->orderBy('name')
+        ->get();
+
+    return view('welcome', compact('specialties', 'doctorsCount', 'services'));
+})->name('home.landing');
+
+Route::get('/booking/therapists/{specialty}', function (Specialty $specialty) {
+    $therapists = $specialty->doctors()
+        ->select('users.id', 'users.name')
+        ->orderBy('users.name')
+        ->get();
+
+    return response()->json($therapists);
+})->name('booking.therapists');
+
+Route::get('/booking/availability', function (Request $request, AvailabilityService $availabilityService) {
+    $validated = $request->validate([
+        'doctor_id' => ['required', 'integer', 'exists:users,id'],
+        'date' => ['required', 'date'],
+    ]);
+
+    $doctor = User::doctors()->findOrFail($validated['doctor_id']);
+    $slots = $availabilityService->getAvailableSlots($doctor, $validated['date']);
+
+    return response()->json([
+        'slots' => array_values($slots),
+    ]);
+})->name('booking.availability');
+
+Route::post('/booking', [LandingBookingController::class, 'store'])
+    ->middleware('throttle:20,1')
+    ->name('booking.store');
 
 Auth::routes();
 
@@ -47,6 +84,11 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:admin|doctor'])->group(function () {
     Route::get('/schedule', [ScheduleController::class, 'edit'])->name('schedule.edit');
     Route::post('/schedule', [ScheduleController::class, 'update'])->name('schedule.update');
+    Route::middleware(['auth', 'role:admin'])->prefix('pos')->name('pos.')->group(function () {
+    Route::get('/', [PosController::class, 'index'])->name('index');
+    Route::post('/sales', [PosController::class, 'store'])->name('sales.store');
+    Route::get('/commissions', [PosController::class, 'commissions'])->name('commissions');
+});
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
@@ -57,7 +99,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/specialties', [SpecialtyController::class, 'store'])->name('specialties.store');
     Route::put('/specialties/{specialty}', [SpecialtyController::class, 'update'])->name('specialties.update');
     Route::delete('/specialties/{specialty}', [SpecialtyController::class, 'destroy'])->name('specialties.destroy');
-
+    Route::resource('services', ServiceController::class);
     // Doctors & Patients
     Route::resource('doctors', DoctorController::class);
     Route::resource('patients', PatientController::class);

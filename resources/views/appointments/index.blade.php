@@ -55,10 +55,16 @@
                         <th scope="col">Tipo</th>
                         <th scope="col">Estado</th>
                         <th scope="col">Opciones</th>
+                        <th scope="col">Cobro</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($appointments as $appointment)
+                        @php
+                            $paidSale = $appointment->sale && $appointment->sale->status === 'paid'
+                                ? $appointment->sale
+                                : null;
+                        @endphp
                         <tr>
                             <td>{{ $appointment->specialty->name ?? 'N/A' }}</td>
                             @if (auth()->user()->role !== 'doctor')
@@ -100,6 +106,18 @@
                                                     Atendida
                                                 </button>
                                             </form>
+                                        @endif
+                                    @endif
+
+                                    @if (auth()->user()->role === 'admin')
+                                        @if ($paidSale)
+                                            <span class="badge badge-success">
+                                                Pagada (${{ number_format((float) $paidSale->total, 2) }})
+                                            </span>
+                                        @else
+                                            <a href="{{ route('pos.index', ['appointment_id' => $appointment->id]) }}" class="btn btn-sm btn-outline-success">
+                                                Cobrar (POS)
+                                            </a>
                                         @endif
                                     @endif
 

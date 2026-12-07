@@ -30,6 +30,12 @@
                 <span class="nav-link-text">Pacientes</span>
             </a>
         </li>
+         <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">
+                <i class="ni ni-collection text-info"></i>
+                <span class="nav-link-text">Servicios</span>
+            </a>
+        </li>
     @endif
 
     @if (auth()->user()->role === 'doctor')
@@ -84,6 +90,20 @@
     <h6 class="navbar-heading text-muted">Reportes</h6>
     <!-- Navigation -->
     <ul class="navbar-nav gfk-nav mb-md-3">
+        @if (auth()->user()->role === 'admin')
+    <li class="nav-item">
+        <a class="nav-link {{ request()->routeIs('pos.index') ? 'active' : '' }}" href="{{ route('pos.index') }}">
+            <i class="ni ni-cart text-primary"></i>
+            <span class="nav-link-text">Caja / POS</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {{ request()->routeIs('pos.commissions') ? 'active' : '' }}" href="{{ route('pos.commissions') }}">
+            <i class="ni ni-chart-bar-32 text-success"></i>
+            <span class="nav-link-text">Ventas y Comisiones</span>
+        </a>
+    </li>
+@endif
         <li class="nav-item">
             <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true">
                 <i class="ni ni-sound-wave text-yellow"></i>
@@ -96,6 +116,7 @@
                 <span class="nav-link-text">Médicos más activos</span>
             </a>
         </li>
+
     </ul>
 @endif
 
